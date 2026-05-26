@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Kambing — Smart Goat Admin</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header"><div class="logo-icon"><i class="fa-solid fa-leaf"></i></div><div><h2>Smart Goat</h2><span>Admin Panel</span></div></div>
+            <nav class="sidebar-nav">
+                <div class="nav-label">Menu</div>
+                <a href="index.html"><i class="fa-solid fa-th-large"></i> Dashboard</a>
+                <a href="manage-goats.html" class="active"><i class="fa-solid fa-paw"></i> Kelola Kambing</a>
+                <a href="manage-orders.html"><i class="fa-solid fa-clipboard-list"></i> Kelola Pesanan</a>
+                <div class="nav-label">Lainnya</div>
+                <a href="../index.html"><i class="fa-solid fa-globe"></i> Lihat Website</a>
+                <a href="javascript:void(0)" onclick="logout()"><i class="fa-solid fa-sign-out-alt"></i> Logout</a>
+            </nav>
+            <div class="sidebar-footer"><div class="sidebar-user"><div class="avatar" id="userAvatar">A</div><div class="user-info"><div class="name" id="userName">Admin</div><div class="role">Administrator</div></div></div></div>
+        </aside>
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <main class="admin-main">
+            <header class="topbar">
+                <div class="topbar-left"><button class="hamburger" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button><div><h1>Kelola Kambing</h1><p>Manajemen data kambing</p></div></div>
+                <div class="topbar-right">
+                    <button class="topbar-icon" onclick="toggleTheme()"><i class="fa-solid fa-moon" id="themeIcon"></i></button>
+                </div>
+            </header>
+
+            <div class="page-content">
+                <div class="page-header">
+                    <div class="filter-bar">
+                        <input type="text" class="form-control" placeholder="Cari nama/breed..." id="searchInput" oninput="renderTable()">
+                        <select class="form-control" id="statusFilter" onchange="renderTable()">
+                            <option value="">Semua Status</option>
+                            <option value="available">Available</option>
+                            <option value="booked">Booked</option>
+                            <option value="sold">Sold</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="openAddModal()"><i class="fa-solid fa-plus"></i> Tambah Kambing</button>
+                </div>
+
+                <div class="widget-card">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead><tr><th>ID</th><th>Nama</th><th>Breed</th><th>Usia</th><th>Berat</th><th>Harga</th><th>Health</th><th>Status</th><th>Aksi</th></tr></thead>
+                            <tbody id="goatTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div class="modal-overlay" id="goatModal" onclick="if(event.target===this)closeModal()">
+        <div class="modal-box">
+            <div class="modal-header"><h3 id="modalTitle">Tambah Kambing</h3><button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-body">
+                <form id="goatForm" onsubmit="saveGoat(event)">
+                    <input type="hidden" id="editId">
+                    <div class="form-grid" style="margin-bottom:1rem">
+                        <div class="form-group"><label>Nama</label><input class="form-control" id="fName" required></div>
+                        <div class="form-group"><label>Breed</label><select class="form-control" id="fBreed" required><option value="Etawa">Etawa</option><option value="Boer">Boer</option><option value="Kacang">Kacang</option><option value="Saanen">Saanen</option></select></div>
+                        <div class="form-group"><label>Usia</label><input class="form-control" id="fAge" placeholder="cth: 1th 4bln" required></div>
+                        <div class="form-group"><label>Berat (kg)</label><input class="form-control" type="number" id="fWeight" required></div>
+                        <div class="form-group"><label>Harga (Rp)</label><input class="form-control" type="number" id="fPrice" required></div>
+                        <div class="form-group"><label>Health Score</label><input class="form-control" type="number" id="fHealth" min="0" max="100" value="90" required></div>
+                    </div>
+                    <div class="form-group mb-3"><label>Kategori</label>
+                        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.25rem">
+                            <label style="display:flex;align-items:center;gap:4px;font-weight:400;font-size:.9rem"><input type="checkbox" name="cat" value="aqiqah"> Aqiqah</label>
+                            <label style="display:flex;align-items:center;gap:4px;font-weight:400;font-size:.9rem"><input type="checkbox" name="cat" value="qurban"> Qurban</label>
+                            <label style="display:flex;align-items:center;gap:4px;font-weight:400;font-size:.9rem"><input type="checkbox" name="cat" value="premium"> Premium</label>
+                            <label style="display:flex;align-items:center;gap:4px;font-weight:400;font-size:.9rem"><input type="checkbox" name="cat" value="wedding"> Wedding</label>
+                        </div>
+                    </div>
+                    <div class="form-group mb-3"><label>Deskripsi</label><textarea class="form-control" id="fDesc" rows="3" style="resize:vertical"></textarea></div>
+                    <button type="submit" class="btn btn-primary btn-block">Simpan</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirm Modal -->
+    <div class="modal-overlay" id="deleteModal" onclick="if(event.target===this)document.getElementById('deleteModal').classList.remove('active')">
+        <div class="modal-box" style="max-width:400px">
+            <div class="modal-body text-center" style="padding:2.5rem">
+                <div style="font-size:3rem;color:var(--danger);margin-bottom:1rem"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <h3 style="margin-bottom:.5rem">Hapus Kambing?</h3>
+                <p style="color:var(--text-muted);margin-bottom:1.5rem">Data yang dihapus tidak dapat dikembalikan.</p>
+                <div style="display:flex;gap:.75rem;justify-content:center">
+                    <button class="btn btn-outline" onclick="document.getElementById('deleteModal').classList.remove('active')">Batal</button>
+                    <button class="btn btn-danger" id="confirmDeleteBtn">Hapus</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/mock-data.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        const user = requireAuth('admin');
+        if (user) { document.getElementById('userName').textContent = user.name; document.getElementById('userAvatar').textContent = user.name.charAt(0); }
+        applyTheme();
+
+        function renderTable() {
+            const search = document.getElementById('searchInput').value;
+            const status = document.getElementById('statusFilter').value;
+            const filter = {};
+            if (search) filter.search = search;
+            if (status) filter.status = status;
+            const goats = getGoats(filter);
+            document.getElementById('goatTable').innerHTML = goats.length ? goats.map(g => `
+                <tr>
+                    <td><code>${g.id}</code></td>
+                    <td><strong>${g.name}</strong></td>
+                    <td>${g.breed}</td>
+                    <td>${g.age}</td>
+                    <td>${g.weight} kg</td>
+                    <td>${formatRupiah(g.price)}</td>
+                    <td>${g.healthScore}%</td>
+                    <td><span class="status-dot ${g.status}">${g.status}</span></td>
+                    <td><div class="table-actions">
+                        <button class="btn-edit" onclick="openEditModal('${g.id}')" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn-delete" onclick="confirmDelete('${g.id}')" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                    </div></td>
+                </tr>`).join('') : '<tr><td colspan="9" class="text-center" style="padding:2rem;color:var(--text-muted)">Tidak ada data kambing</td></tr>';
+        }
+
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = 'Tambah Kambing';
+            document.getElementById('goatForm').reset();
+            document.getElementById('editId').value = '';
+            document.getElementById('goatModal').classList.add('active');
+        }
+
+        function openEditModal(id) {
+            const g = getGoatById(id);
+            if (!g) return;
+            document.getElementById('modalTitle').textContent = 'Edit Kambing';
+            document.getElementById('editId').value = id;
+            document.getElementById('fName').value = g.name;
+            document.getElementById('fBreed').value = g.breed;
+            document.getElementById('fAge').value = g.age;
+            document.getElementById('fWeight').value = g.weight;
+            document.getElementById('fPrice').value = g.price;
+            document.getElementById('fHealth').value = g.healthScore;
+            document.getElementById('fDesc').value = g.description || '';
+            document.querySelectorAll('input[name="cat"]').forEach(cb => {
+                cb.checked = g.category.includes(cb.value);
+            });
+            document.getElementById('goatModal').classList.add('active');
+        }
+
+        function closeModal() { document.getElementById('goatModal').classList.remove('active'); }
+
+        function saveGoat(e) {
+            e.preventDefault();
+            const cats = [...document.querySelectorAll('input[name="cat"]:checked')].map(c => c.value);
+            const data = {
+                name: document.getElementById('fName').value,
+                breed: document.getElementById('fBreed').value,
+                age: document.getElementById('fAge').value,
+                weight: +document.getElementById('fWeight').value,
+                price: +document.getElementById('fPrice').value,
+                healthScore: +document.getElementById('fHealth').value,
+                description: document.getElementById('fDesc').value,
+                category: cats.length ? cats : ['aqiqah'],
+                image: 'https://images.unsplash.com/photo-1524803322197-048a1bba9f72?w=600&q=80',
+                feed: 'Rumput & Konsentrat',
+                vaccine: ['PMK'],
+                badge: cats.includes('premium') ? 'Premium' : 'Ready',
+                badgeColor: cats.includes('premium') ? '#D4AF37' : '#3d6b35',
+            };
+            const editId = document.getElementById('editId').value;
+            if (editId) { updateGoat(editId, data); showToast('Kambing berhasil diupdate!'); }
+            else { addGoat(data); showToast('Kambing baru berhasil ditambahkan!'); }
+            closeModal();
+            renderTable();
+        }
+
+        let deleteId = '';
+        function confirmDelete(id) { deleteId = id; document.getElementById('deleteModal').classList.add('active'); }
+        document.getElementById('confirmDeleteBtn').onclick = () => {
+            deleteGoat(deleteId);
+            document.getElementById('deleteModal').classList.remove('active');
+            showToast('Kambing berhasil dihapus!', 'warning');
+            renderTable();
+        };
+
+        renderTable();
+
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('active'); }
+        function applyTheme() { const t = sessionStorage.getItem('sg_theme'); if (t === 'dark') { document.body.setAttribute('data-theme', 'dark'); const i = document.getElementById('themeIcon'); if (i) i.className = 'fa-solid fa-sun'; } }
+        function toggleTheme() { const d = document.body.getAttribute('data-theme') === 'dark'; document.body.setAttribute('data-theme', d ? 'light' : 'dark'); document.getElementById('themeIcon').className = d ? 'fa-solid fa-moon' : 'fa-solid fa-sun'; sessionStorage.setItem('sg_theme', d ? 'light' : 'dark'); }
+    </script>
+</body>
+</html>

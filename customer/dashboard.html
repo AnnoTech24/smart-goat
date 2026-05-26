@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Smart Goat</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/user.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="customer-layout">
+        <!-- Navbar -->
+        <nav class="customer-nav">
+            <a href="../index.html" class="nav-logo"><i class="fa-solid fa-leaf"></i> Smart Goat</a>
+            <div class="nav-links" id="navLinks">
+                <a href="dashboard.html" class="active">Dashboard</a>
+                <a href="history.html">Riwayat</a>
+                <a href="profile.html">Profil</a>
+                <a href="../index.html">Marketplace</a>
+            </div>
+            <div class="nav-right">
+                <button class="topbar-icon" onclick="toggleTheme()" ><i class="fa-solid fa-moon" id="themeIcon"></i></button>
+                <button class="cart-btn" onclick="toggleCart()"><i class="fa-solid fa-shopping-cart"></i><span class="cart-count" id="cartCount">0</span></button>
+                <div class="user-dropdown">
+                    <div class="user-avatar" id="userAvatar">B</div>
+                    <div class="user-dropdown-menu">
+                        <a href="profile.html"><i class="fa-solid fa-user"></i> Profil</a>
+                        <a href="javascript:void(0)" onclick="logout()" class="text-danger"><i class="fa-solid fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
+                <button class="nav-hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')"><i class="fa-solid fa-bars"></i></button>
+            </div>
+        </nav>
+
+        <div class="customer-content">
+            <!-- Welcome -->
+            <div class="welcome-card">
+                <h2>Selamat datang, <span id="userName">Customer</span>! 👋</h2>
+                <p>Kelola pesanan dan jelajahi kambing terbaik untuk momen berkah Anda.</p>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="quick-stats">
+                <div class="quick-stat"><div class="stat-num" id="totalOrders">0</div><div class="stat-label">Total Pesanan</div></div>
+                <div class="quick-stat"><div class="stat-num" id="activeOrders">0</div><div class="stat-label">Pesanan Aktif</div></div>
+                <div class="quick-stat"><div class="stat-num" id="totalSpent">Rp 0</div><div class="stat-label">Total Belanja</div></div>
+            </div>
+
+            <!-- Active Orders -->
+            <div class="card mb-4">
+                <div class="widget-header" style="margin-bottom:1.25rem"><h3 style="font-size:1.1rem"><i class="fa-solid fa-truck" style="color:var(--primary)"></i> Pesanan Aktif</h3></div>
+                <div class="order-cards" id="activeOrderCards"></div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem">
+                <a href="../index.html#marketplace" class="card" style="text-align:center;text-decoration:none;padding:2rem">
+                    <div style="font-size:2rem;margin-bottom:.5rem">🐐</div>
+                    <h3 style="font-size:1rem;margin-bottom:.25rem">Jelajahi Marketplace</h3>
+                    <p style="font-size:.8rem;color:var(--text-muted)">Temukan kambing terbaik</p>
+                </a>
+                <a href="../index.html#booking" class="card" style="text-align:center;text-decoration:none;padding:2rem">
+                    <div style="font-size:2rem;margin-bottom:.5rem">📋</div>
+                    <h3 style="font-size:1rem;margin-bottom:.25rem">Booking Baru</h3>
+                    <p style="font-size:.8rem;color:var(--text-muted)">Pesan untuk acara Anda</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header"><h3><i class="fa-solid fa-shopping-cart"></i> Keranjang</h3><button class="modal-close" onclick="toggleCart()"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="cart-body" id="cartBody"></div>
+        <div class="cart-footer">
+            <div class="cart-total"><span>Total</span><span class="amount" id="cartTotal">Rp 0</span></div>
+            <button class="btn btn-primary btn-block" onclick="checkoutCart()">Checkout</button>
+        </div>
+    </div>
+
+    <script src="../js/mock-data.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        const user = requireAuth('customer');
+        if (user) {
+            document.getElementById('userName').textContent = user.name.split(' ')[0];
+            document.getElementById('userAvatar').textContent = user.name.charAt(0);
+        }
+        applyTheme();
+
+        function renderDashboard() {
+            const cid = user ? user.customerId : 'C001';
+            const orders = getOrders({ customerId: cid });
+            const active = orders.filter(o => ['pending', 'confirmed', 'shipped'].includes(o.status));
+            const spent = orders.filter(o => o.status !== 'cancelled').reduce((s, o) => s + o.total, 0);
+
+            document.getElementById('totalOrders').textContent = orders.length;
+            document.getElementById('activeOrders').textContent = active.length;
+            document.getElementById('totalSpent').textContent = formatRupiah(spent);
+
+            // Active orders
+            const container = document.getElementById('activeOrderCards');
+            if (active.length === 0) {
+                container.innerHTML = '<div class="empty-state"><i class="fa-solid fa-box-open"></i><p>Belum ada pesanan aktif</p></div>';
+                return;
+            }
+            container.innerHTML = active.map(o => {
+                const typeIcons = { aqiqah: 'fa-baby', qurban: 'fa-mosque', premium: 'fa-crown', wedding: 'fa-ring' };
+                return `
+                <div class="order-card">
+                    <div class="order-card-left">
+                        <div class="order-card-icon ${o.type}"><i class="fa-solid ${typeIcons[o.type] || 'fa-paw'}"></i></div>
+                        <div class="order-card-details"><h4>${o.id} — ${o.goatName}</h4><p>${o.type.charAt(0).toUpperCase() + o.type.slice(1)} • ${formatDate(o.date)}</p></div>
+                    </div>
+                    <div class="order-card-right">
+                        <div class="price">${formatRupiah(o.total)}</div>
+                        <span class="badge badge-${o.status === 'pending' ? 'warning' : o.status === 'confirmed' ? 'info' : 'primary'}" style="margin-top:.25rem">${o.status}</span>
+                    </div>
+                </div>`;
+            }).join('');
+
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const items = getCartItems();
+            document.getElementById('cartCount').textContent = items.length;
+            document.getElementById('cartTotal').textContent = formatRupiah(getCartTotal());
+            document.getElementById('cartBody').innerHTML = items.length ? items.map(item => `
+                <div class="cart-item">
+                    <img src="${item.goat.image}" alt="${item.goat.name}">
+                    <div class="cart-item-info"><h4>${item.goat.name}</h4><div class="breed">${item.goat.breed}</div><div class="price">${formatRupiah(item.goat.price)}</div></div>
+                    <button class="remove-btn" onclick="removeFromCart('${item.goatId}');updateCartUI()"><i class="fa-solid fa-xmark"></i></button>
+                </div>`).join('') : '<div class="empty-state"><i class="fa-solid fa-cart-shopping"></i><p>Keranjang kosong</p></div>';
+        }
+
+        function toggleCart() {
+            document.getElementById('cartSidebar').classList.toggle('open');
+            document.getElementById('cartOverlay').classList.toggle('active');
+            updateCartUI();
+        }
+
+        function checkoutCart() {
+            const items = getCartItems();
+            if (!items.length) { showToast('Keranjang kosong!', 'warning'); return; }
+            items.forEach(item => {
+                createOrder({ customerId: user.customerId, customerName: user.name, goatId: item.goat.id, goatName: item.goat.name, type: 'premium', date: new Date(Date.now() + 7 * 864e5).toISOString().split('T')[0], location: 'Surabaya', total: item.goat.price });
+            });
+            clearCart();
+            toggleCart();
+            showToast('Checkout berhasil! Pesanan telah dibuat. 🎉');
+            renderDashboard();
+        }
+
+        renderDashboard();
+
+        function applyTheme() { const t = sessionStorage.getItem('sg_theme'); if (t === 'dark') { document.body.setAttribute('data-theme', 'dark'); const i = document.getElementById('themeIcon'); if (i) i.className = 'fa-solid fa-sun'; } }
+        function toggleTheme() { const d = document.body.getAttribute('data-theme') === 'dark'; document.body.setAttribute('data-theme', d ? 'light' : 'dark'); document.getElementById('themeIcon').className = d ? 'fa-solid fa-moon' : 'fa-solid fa-sun'; sessionStorage.setItem('sg_theme', d ? 'light' : 'dark'); }
+    </script>
+</body>
+</html>

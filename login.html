@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Smart Goat Marketplace</title>
+    <meta name="description" content="Masuk ke Smart Goat Marketplace — Platform marketplace peternakan digital modern.">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .login-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1a3a15 0%, #2a5d23 40%, #3d6b35 70%, #2a4d25 100%);
+        }
+
+        /* Animated background circles */
+        .bg-circles {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .bg-circles span {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.03);
+            animation: floatCircle 20s infinite linear;
+        }
+
+        .bg-circles span:nth-child(1) { width: 300px; height: 300px; top: -50px; left: -50px; animation-duration: 25s; }
+        .bg-circles span:nth-child(2) { width: 200px; height: 200px; top: 40%; right: -40px; animation-duration: 18s; animation-delay: 3s; }
+        .bg-circles span:nth-child(3) { width: 400px; height: 400px; bottom: -100px; left: 30%; animation-duration: 30s; animation-delay: 6s; }
+        .bg-circles span:nth-child(4) { width: 150px; height: 150px; top: 20%; left: 60%; animation-duration: 22s; animation-delay: 1s; }
+        .bg-circles span:nth-child(5) { width: 250px; height: 250px; bottom: 10%; right: 20%; animation-duration: 28s; animation-delay: 4s; }
+
+        @keyframes floatCircle {
+            0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+            25% { transform: translate(30px, -40px) rotate(90deg) scale(1.1); }
+            50% { transform: translate(-20px, -60px) rotate(180deg) scale(1); }
+            75% { transform: translate(40px, -30px) rotate(270deg) scale(0.9); }
+            100% { transform: translate(0, 0) rotate(360deg) scale(1); }
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 440px;
+            z-index: 2;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 28px;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-logo .icon-wrapper {
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.05));
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: #D4AF37;
+        }
+
+        .login-logo h1 {
+            font-family: var(--font-heading);
+            font-size: 1.6rem;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+
+        .login-logo p {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.85rem;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .login-input-group {
+            position: relative;
+        }
+
+        .login-input-group > i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.9rem;
+            transition: color var(--transition-fast);
+        }
+
+        .login-input-group input {
+            width: 100%;
+            padding: 1rem 2.8rem 1rem 2.8rem;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            color: white;
+            font-size: 0.95rem;
+            transition: all var(--transition-fast);
+        }
+
+        .login-input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .login-input-group input:focus {
+            border-color: var(--secondary);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+        }
+
+        .login-input-group input:focus + i,
+        .login-input-group input:focus ~ i,
+        .login-input-group input:focus ~ button i {
+            color: var(--secondary);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 4px;
+        }
+
+        .password-toggle:hover {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--secondary), var(--secondary-light));
+            color: #1a1a1a;
+            border: none;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 0.5rem;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .login-error {
+            background: rgba(231, 76, 60, 0.15);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+            color: #ff6b6b;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .login-error.show {
+            display: flex;
+        }
+
+        .login-divider {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 0.5rem 0;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 0.8rem;
+        }
+
+        .login-divider::before,
+        .login-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Demo Credentials */
+        .demo-section {
+            margin-top: 1.5rem;
+        }
+
+        .demo-section h4 {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 0.75rem;
+            text-align: center;
+            font-family: var(--font-body);
+        }
+
+        .demo-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .demo-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 0.85rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-align: center;
+        }
+
+        .demo-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(212, 175, 55, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .demo-card .demo-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .demo-card .demo-role {
+            font-weight: 600;
+            color: white;
+            font-size: 0.85rem;
+            margin-bottom: 0.15rem;
+        }
+
+        .demo-card .demo-cred {
+            color: rgba(255, 255, 255, 0.35);
+            font-size: 0.7rem;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Back to home link */
+        .back-home {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .back-home a {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.85rem;
+            transition: color var(--transition-fast);
+        }
+
+        .back-home a:hover {
+            color: white;
+        }
+
+        .back-home a i {
+            margin-right: 4px;
+        }
+
+        /* Loading state */
+        .login-btn.loading {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .login-btn.loading .btn-text { display: none; }
+        .login-btn .spinner { display: none; }
+        .login-btn.loading .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(0, 0, 0, 0.2);
+            border-top-color: #1a1a1a;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 2rem 1.5rem;
+                border-radius: 20px;
+            }
+
+            .login-logo .icon-wrapper {
+                width: 60px;
+                height: 60px;
+                font-size: 1.6rem;
+            }
+
+            .login-logo h1 {
+                font-size: 1.4rem;
+            }
+
+            .demo-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-page">
+        <!-- Animated Background -->
+        <div class="bg-circles">
+            <span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="login-container">
+            <div class="login-card">
+                <!-- Logo -->
+                <div class="login-logo">
+                    <div class="icon-wrapper">
+                        <i class="fa-solid fa-leaf"></i>
+                    </div>
+                    <h1>Smart Goat</h1>
+                    <p>Marketplace Peternakan Digital</p>
+                </div>
+
+                <!-- Error Message -->
+                <div class="login-error" id="loginError">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span id="errorText">Username atau password salah!</span>
+                </div>
+
+                <!-- Login Form -->
+                <form class="login-form" id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="login-input-group">
+                        <input type="text" id="username" placeholder="Username" autocomplete="username" required>
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div class="login-input-group">
+                        <input type="password" id="password" placeholder="Password" autocomplete="current-password" required>
+                        <i class="fa-solid fa-lock"></i>
+                        <button type="button" class="password-toggle" onclick="togglePassword()">
+                            <i class="fa-solid fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                    <button type="submit" class="login-btn" id="loginBtn">
+                        <span class="btn-text">Masuk</span>
+                        <span class="spinner"></span>
+                        <i class="fa-solid fa-arrow-right btn-text"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Back to Home -->
+            <div class="back-home">
+                <a href="index.html"><i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/mock-data.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // Check if already logged in
+        const existingUser = getCurrentUser();
+        if (existingUser) {
+            window.location.href = getRedirectUrl(existingUser.role);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const errorEl = document.getElementById('loginError');
+
+            // Hide previous error
+            errorEl.classList.remove('show');
+            btn.classList.add('loading');
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            // Simulate network delay
+            setTimeout(() => {
+                const result = login(username, password);
+
+                if (result.success) {
+                    // Success — redirect
+                    window.location.href = getRedirectUrl(result.user.role);
+                } else {
+                    // Error
+                    btn.classList.remove('loading');
+                    document.getElementById('errorText').textContent = result.message;
+                    errorEl.classList.add('show');
+                    // Shake animation
+                    const card = document.querySelector('.login-card');
+                    card.classList.add('animate-shake');
+                    setTimeout(() => card.classList.remove('animate-shake'), 500);
+                }
+            }, 800);
+        }
+
+        function togglePassword() {
+            const input = document.getElementById('password');
+            const icon = document.getElementById('eyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+            input.focus();
+        }
+    </script>
+</body>
+
+</html>

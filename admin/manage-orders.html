@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Pesanan — Smart Goat Admin</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header"><div class="logo-icon"><i class="fa-solid fa-leaf"></i></div><div><h2>Smart Goat</h2><span>Admin Panel</span></div></div>
+            <nav class="sidebar-nav">
+                <div class="nav-label">Menu</div>
+                <a href="index.html"><i class="fa-solid fa-th-large"></i> Dashboard</a>
+                <a href="manage-goats.html"><i class="fa-solid fa-paw"></i> Kelola Kambing</a>
+                <a href="manage-orders.html" class="active"><i class="fa-solid fa-clipboard-list"></i> Kelola Pesanan</a>
+                <div class="nav-label">Lainnya</div>
+                <a href="../index.html"><i class="fa-solid fa-globe"></i> Lihat Website</a>
+                <a href="javascript:void(0)" onclick="logout()"><i class="fa-solid fa-sign-out-alt"></i> Logout</a>
+            </nav>
+            <div class="sidebar-footer"><div class="sidebar-user"><div class="avatar" id="userAvatar">A</div><div class="user-info"><div class="name" id="userName">Admin</div><div class="role">Administrator</div></div></div></div>
+        </aside>
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <main class="admin-main">
+            <header class="topbar">
+                <div class="topbar-left"><button class="hamburger" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button><div><h1>Kelola Pesanan</h1><p>Manajemen pesanan pelanggan</p></div></div>
+                <div class="topbar-right"><button class="topbar-icon" onclick="toggleTheme()"><i class="fa-solid fa-moon" id="themeIcon"></i></button></div>
+            </header>
+
+            <div class="page-content">
+                <!-- Stats Row -->
+                <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:2rem" id="orderStats"></div>
+
+                <div class="page-header">
+                    <div class="filter-bar">
+                        <select class="form-control" id="statusFilter" onchange="renderOrders()">
+                            <option value="">Semua Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="confirmed">Dikonfirmasi</option>
+                            <option value="shipped">Dikirim</option>
+                            <option value="completed">Selesai</option>
+                            <option value="cancelled">Dibatalkan</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="widget-card">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead><tr><th>ID</th><th>Pelanggan</th><th>Kambing</th><th>Tipe</th><th>Tanggal</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead>
+                            <tbody id="orderTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Detail Modal -->
+    <div class="modal-overlay" id="detailModal" onclick="if(event.target===this)this.classList.remove('active')">
+        <div class="modal-box">
+            <div class="modal-header"><h3><i class="fa-solid fa-receipt"></i> Detail Pesanan</h3><button class="modal-close" onclick="document.getElementById('detailModal').classList.remove('active')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-body" id="detailContent"></div>
+            <div class="modal-footer">
+                <select class="form-control" id="statusSelect" style="max-width:200px">
+                    <option value="pending">Pending</option>
+                    <option value="confirmed">Dikonfirmasi</option>
+                    <option value="shipped">Dikirim</option>
+                    <option value="completed">Selesai</option>
+                    <option value="cancelled">Dibatalkan</option>
+                </select>
+                <button class="btn btn-primary" id="updateStatusBtn">Update Status</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/mock-data.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        const user = requireAuth('admin');
+        if (user) { document.getElementById('userName').textContent = user.name; document.getElementById('userAvatar').textContent = user.name.charAt(0); }
+        applyTheme();
+
+        function renderStats() {
+            const s = getStats();
+            document.getElementById('orderStats').innerHTML = `
+                <div class="stat-card primary"><div class="stat-icon"><i class="fa-solid fa-clipboard-list"></i></div><div class="stat-value">${s.totalOrders}</div><div class="stat-label">Total Pesanan</div></div>
+                <div class="stat-card gold"><div class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></div><div class="stat-value">${s.pendingOrders}</div><div class="stat-label">Pending</div></div>
+                <div class="stat-card info"><div class="stat-icon"><i class="fa-solid fa-check-double"></i></div><div class="stat-value">${s.confirmedOrders}</div><div class="stat-label">Dikonfirmasi</div></div>
+                <div class="stat-card success"><div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div><div class="stat-value">${s.completedOrders}</div><div class="stat-label">Selesai</div></div>`;
+        }
+
+        function renderOrders() {
+            const status = document.getElementById('statusFilter').value;
+            const filter = status ? { status } : {};
+            const orders = getOrders(filter);
+            document.getElementById('orderTable').innerHTML = orders.length ? orders.map(o => `
+                <tr>
+                    <td><strong>${o.id}</strong></td>
+                    <td>${o.customerName}</td>
+                    <td>${o.goatName}</td>
+                    <td><span class="badge badge-primary">${o.type}</span></td>
+                    <td>${formatDate(o.date)}</td>
+                    <td><strong>${formatRupiah(o.total)}</strong></td>
+                    <td><span class="status-dot ${o.status}">${o.status}</span></td>
+                    <td><div class="table-actions">
+                        <button class="btn-view" onclick="viewOrder('${o.id}')" title="Detail"><i class="fa-solid fa-eye"></i></button>
+                    </div></td>
+                </tr>`).join('') : '<tr><td colspan="8" class="text-center" style="padding:2rem;color:var(--text-muted)">Tidak ada pesanan</td></tr>';
+        }
+
+        let currentOrderId = '';
+        function viewOrder(id) {
+            const o = getOrderById(id);
+            if (!o) return;
+            currentOrderId = id;
+            document.getElementById('statusSelect').value = o.status;
+            document.getElementById('detailContent').innerHTML = `
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+                    <div class="form-group"><label>ID Pesanan</label><div style="font-weight:600">${o.id}</div></div>
+                    <div class="form-group"><label>Tanggal Pesan</label><div>${formatDateTime(o.createdAt)}</div></div>
+                    <div class="form-group"><label>Pelanggan</label><div style="font-weight:600">${o.customerName}</div></div>
+                    <div class="form-group"><label>Kambing</label><div style="font-weight:600">${o.goatName}</div></div>
+                    <div class="form-group"><label>Tipe Acara</label><div><span class="badge badge-primary">${o.type}</span></div></div>
+                    <div class="form-group"><label>Tanggal Acara</label><div>${formatDate(o.date)}</div></div>
+                    <div class="form-group"><label>Lokasi</label><div>${o.location}</div></div>
+                    <div class="form-group"><label>Total</label><div style="font-size:1.2rem;font-weight:700;color:var(--primary)">${formatRupiah(o.total)}</div></div>
+                </div>
+                ${o.notes ? `<div class="form-group"><label>Catatan</label><div style="color:var(--text-secondary)">${o.notes}</div></div>` : ''}`;
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        document.getElementById('updateStatusBtn').onclick = () => {
+            const newStatus = document.getElementById('statusSelect').value;
+            updateOrderStatus(currentOrderId, newStatus);
+            showToast('Status pesanan berhasil diupdate!');
+            document.getElementById('detailModal').classList.remove('active');
+            renderOrders();
+            renderStats();
+        };
+
+        renderStats();
+        renderOrders();
+
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('active'); }
+        function applyTheme() { const t = sessionStorage.getItem('sg_theme'); if (t === 'dark') { document.body.setAttribute('data-theme', 'dark'); const i = document.getElementById('themeIcon'); if (i) i.className = 'fa-solid fa-sun'; } }
+        function toggleTheme() { const d = document.body.getAttribute('data-theme') === 'dark'; document.body.setAttribute('data-theme', d ? 'light' : 'dark'); document.getElementById('themeIcon').className = d ? 'fa-solid fa-moon' : 'fa-solid fa-sun'; sessionStorage.setItem('sg_theme', d ? 'light' : 'dark'); }
+    </script>
+</body>
+</html>

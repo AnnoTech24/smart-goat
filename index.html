@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Goat Marketplace 🐐✨ — Peternakan Digital Modern</title>
+    <meta name="description" content="Platform marketplace peternakan digital modern. Booking kambing aqiqah, qurban, wedding dengan mudah dan transparan.">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        /* ─── Landing-specific styles ─── */
+        /* Navbar */
+        .landing-nav{position:fixed;top:0;width:100%;padding:1rem 5%;z-index:1000;display:flex;justify-content:space-between;align-items:center;transition:all var(--transition)}
+        .landing-nav.scrolled{background:var(--bg-card);backdrop-filter:blur(20px);border-bottom:1px solid var(--glass-border);padding:.6rem 5%;box-shadow:var(--shadow-md)}
+        .nav-container{display:flex;align-items:center;gap:2rem;width:100%;justify-content:space-between}
+        .nav-logo{font-family:var(--font-heading);font-size:1.4rem;font-weight:700;color:var(--primary);display:flex;align-items:center;gap:8px}
+        .nav-links-list{display:flex;gap:.25rem}
+        .nav-links-list a{padding:.5rem 1rem;border-radius:var(--radius-full);font-weight:500;font-size:.9rem;transition:all var(--transition-fast)}
+        .nav-links-list a:hover,.nav-links-list a.active{background:rgba(61,107,53,.08);color:var(--primary)}
+        .nav-right{display:flex;align-items:center;gap:.75rem}
+        .nav-hamburger{display:none;background:none;border:none;font-size:1.3rem;color:var(--text-primary);cursor:pointer}
+
+        /* Hero */
+        #hero{height:100vh;display:flex;align-items:center;padding:0 5%;position:relative;overflow:hidden;background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),url('https://images.unsplash.com/photo-1524063221847-15c732909521?w=1920&q=80') center/cover fixed}
+        .hero-content{color:#fff;max-width:700px;z-index:2}
+        .hero-content h1{font-size:clamp(2.2rem,5vw,3.8rem);line-height:1.1;margin-bottom:1.25rem;text-shadow:0 4px 20px rgba(0,0,0,.4)}
+        .hero-content p{font-size:clamp(.95rem,1.5vw,1.15rem);margin-bottom:2rem;opacity:.9;max-width:550px}
+        .hero-btns{display:flex;gap:1rem;flex-wrap:wrap}
+        .hero-stats{position:absolute;bottom:8%;right:5%;display:flex;gap:2rem;padding:1.25rem 2.5rem;background:rgba(255,255,255,.1);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.15);border-radius:var(--radius-xl);animation:float 4s infinite ease-in-out}
+        .hero-stat h3{font-size:1.8rem;color:var(--secondary)}
+        .hero-stat p{color:rgba(255,255,255,.8);font-size:.85rem}
+
+        /* Marketplace */
+        .goat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem}
+        .goat-card{padding:1rem;position:relative;transition:all var(--transition);overflow:hidden;cursor:pointer}
+        .goat-card:hover{transform:translateY(-8px);box-shadow:var(--shadow-xl)}
+        .goat-badge{position:absolute;top:18px;left:18px;color:#fff;padding:.3rem .9rem;border-radius:var(--radius-full);font-size:.75rem;font-weight:700;z-index:2;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+        .btn-fav{position:absolute;top:18px;right:18px;background:rgba(255,255,255,.85);border:none;width:34px;height:34px;border-radius:50%;color:#ff4757;z-index:2;display:flex;align-items:center;justify-content:center;transition:all var(--transition-fast);cursor:pointer;font-size:.9rem}
+        .btn-fav:hover{background:#ff4757;color:#fff}
+        .goat-img{border-radius:var(--radius-lg);overflow:hidden;height:230px}
+        .goat-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+        .goat-card:hover .goat-img img{transform:scale(1.08)}
+        .goat-info{padding:1.25rem .5rem .5rem}
+        .goat-info h3{font-size:1.3rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem}
+        .goat-price{color:var(--primary);font-weight:700;font-size:1.05rem;font-family:var(--font-body)}
+        .goat-meta{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;font-size:.85rem;color:var(--text-secondary);margin-bottom:.75rem}
+        .goat-meta i{margin-right:4px}
+        .health-bar-wrap .health-label{display:flex;justify-content:space-between;font-size:.75rem;font-weight:600;margin-bottom:4px}
+        .health-track{width:100%;height:5px;background:rgba(0,0,0,.08);border-radius:3px;overflow:hidden}
+        [data-theme="dark"] .health-track{background:rgba(255,255,255,.08)}
+        .health-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:3px}
+
+        /* Filters */
+        .smart-filters{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-bottom:2.5rem}
+        .filter-chip{padding:.65rem 1.4rem;border-radius:var(--radius-full);border:1.5px solid var(--primary);background:transparent;color:var(--text-primary);transition:all var(--transition-fast);font-weight:500;font-size:.9rem;cursor:pointer}
+        .filter-chip.active,.filter-chip:hover{background:var(--primary);color:#fff;box-shadow:var(--shadow-glow)}
+
+        /* How It Works */
+        .steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem}
+        .step-card{text-align:center;padding:2rem 1.5rem}
+        .step-num{width:56px;height:56px;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:800;margin-bottom:1rem;box-shadow:var(--shadow-glow)}
+        .step-card h3{font-size:1.1rem;margin-bottom:.5rem}
+        .step-card p{font-size:.85rem;color:var(--text-secondary)}
+
+        /* Testimonials */
+        .testimonials-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem}
+        .testi-card{padding:2rem;position:relative}
+        .testi-card .quote{font-size:2.5rem;color:var(--secondary);opacity:.3;position:absolute;top:10px;right:20px;font-family:serif}
+        .testi-card p{font-size:.95rem;line-height:1.7;margin-bottom:1.25rem;font-style:italic;color:var(--text-secondary)}
+        .testi-author{display:flex;align-items:center;gap:.75rem}
+        .testi-avatar{width:42px;height:42px;background:linear-gradient(135deg,var(--primary),var(--primary-light));border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.85rem}
+        .testi-author .name{font-weight:600;font-size:.9rem}
+        .testi-author .role{font-size:.75rem;color:var(--text-muted)}
+        .testi-stars{color:var(--secondary);font-size:.75rem;margin-bottom:.75rem}
+
+        /* Booking */
+        #booking{padding:5rem 5%;background:var(--primary);color:#fff;position:relative}
+        .countdown-wrap{display:flex;gap:1rem;justify-content:center;margin-bottom:2.5rem;flex-wrap:wrap}
+        .time-box{background:rgba(255,255,255,.1);backdrop-filter:blur(10px);padding:1.25rem;border-radius:var(--radius-lg);text-align:center;min-width:90px;border:1px solid rgba(255,255,255,.15)}
+        .time-box span{font-size:2.2rem;font-family:var(--font-heading);font-weight:bold;color:var(--secondary)}
+        .time-box p{font-size:.8rem;opacity:.8}
+        .booking-form{max-width:750px;margin:0 auto;padding:2.5rem;background:var(--bg-primary);color:var(--text-primary);border-radius:var(--radius-2xl);box-shadow:var(--shadow-xl)}
+
+        /* Footer */
+        footer{padding:4rem 5% 2rem;background:#0d0d0d;color:#fff;position:relative}
+        .footer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:2.5rem;margin-bottom:2.5rem}
+        .footer-logo{font-size:1.5rem;color:var(--secondary);font-family:var(--font-heading);margin-bottom:.75rem;font-weight:700}
+        .footer-bottom{text-align:center;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.08);opacity:.6;font-size:.85rem}
+
+        /* Modal */
+        .modal-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+        .modal-detail-grid img{width:100%;height:350px;object-fit:cover;border-radius:var(--radius-lg)}
+        .modal-info-block{background:rgba(0,0,0,.03);padding:1.25rem;border-radius:var(--radius-md);display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+        [data-theme="dark"] .modal-info-block{background:rgba(255,255,255,.03)}
+
+        /* Loading */
+        #loader{position:fixed;inset:0;background:var(--bg-primary);z-index:99999;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:opacity .6s}
+        .loader-icon{font-size:2.5rem;color:var(--primary);margin-bottom:1rem;animation:float 2s infinite ease-in-out}
+        .loader-bar{width:180px;height:3px;background:rgba(0,0,0,.08);border-radius:3px;overflow:hidden}
+        .loader-fill{height:100%;width:0;background:var(--primary);animation:loadBar 1.5s forwards}
+        @keyframes loadBar{to{width:100%}}
+
+        /* Responsive */
+        @media(max-width:1024px){.steps-grid{grid-template-columns:repeat(2,1fr)}}
+        @media(max-width:768px){
+            .nav-links-list{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg-card);backdrop-filter:blur(20px);flex-direction:column;padding:1rem;border-bottom:1px solid var(--glass-border)}
+            .nav-links-list.open{display:flex}
+            .nav-hamburger{display:block}
+            .hero-content h1{font-size:2.2rem}
+            .hero-stats{display:none}
+            .goat-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+            .modal-detail-grid{grid-template-columns:1fr}
+            .modal-detail-grid img{height:220px}
+        }
+        @media(max-width:576px){
+            .steps-grid{grid-template-columns:1fr}
+            .goat-grid{grid-template-columns:1fr}
+            .hero-btns{flex-direction:column}
+            .hero-btns .btn{width:100%}
+        }
+    </style>
+</head>
+<body>
+    <!-- Loader -->
+    <div id="loader"><div class="loader-icon">🐐</div><h2 style="color:var(--primary);margin-bottom:1.5rem;font-size:1.2rem">Smart Goat Marketplace</h2><div class="loader-bar"><div class="loader-fill"></div></div></div>
+
+    <!-- Navbar -->
+    <nav class="landing-nav" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-logo"><i class="fa-solid fa-leaf"></i> Smart Goat</a>
+            <div class="nav-links-list" id="navLinks">
+                <a href="#hero">Home</a>
+                <a href="#marketplace">Marketplace</a>
+                <a href="#how-it-works">Cara Pesan</a>
+                <a href="#testimonials">Testimoni</a>
+                <a href="#booking">Booking</a>
+            </div>
+            <div class="nav-right">
+                <i class="fa-solid fa-moon" id="themeToggle" style="cursor:pointer;font-size:1.1rem"></i>
+                <div id="authArea"></div>
+                <button class="nav-hamburger" id="hamburger"><i class="fa-solid fa-bars"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header id="hero">
+    <div class="hero-left">
+        <div class="hero-content" data-aos="fade-up" data-aos-duration="1200">
+            <h1>Healthy Goats For Every Blessed Moment ✨</h1>
+            <p>Platform marketplace peternakan digital modern. Booking kambing aqiqah, qurban, wedding, dan restoran dengan mudah, transparan, dan terpercaya.</p>
+            <div class="hero-btns">
+                <a href="#marketplace" class="btn btn-primary btn-lg"><i class="fa-solid fa-store"></i> Lihat Kambing</a>
+                <a href="#booking" class="btn btn-glass btn-lg">Booking Sekarang</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-image" data-aos="fade-left" data-aos-delay="400">
+        <img src="https://images.unsplash.com/photo-1524024973431-2ad916746881?w=800&auto=format&fit=crop&q=80" alt="Kambing Premium Smart Goat">
+    </div>
+
+    <div class="hero-stats" data-aos="fade-up" data-aos-delay="600">
+        <div class="hero-stat">
+            <h3 class="counter" data-target="500">0</h3>
+            <p>Kambing Sehat</p>
+        </div>
+        <div class="hero-stat">
+            <h3 class="counter" data-target="1200">0</h3>
+            <p>Pelanggan Puas</p>
+        </div>
+        <div class="hero-stat">
+            <h3>4.9 <i class="fa-solid fa-star" style="color:gold;font-size:.8rem"></i></h3>
+            <p>Rating</p>
+        </div>
+    </div>
+</header>
+
+    <!-- Marketplace -->
+    <section id="marketplace" class="section">
+        <div class="section-header" data-aos="fade-up">
+            <h2>Marketplace Premium</h2>
+            <div class="section-divider"></div>
+            <p>Pilih kambing terbaik sesuai kebutuhan acara Anda</p>
+        </div>
+        <div class="smart-filters" data-aos="fade-up" data-aos-delay="150">
+            <button class="filter-chip active" data-filter="all">Semua</button>
+            <button class="filter-chip" data-filter="aqiqah">Aqiqah</button>
+            <button class="filter-chip" data-filter="qurban">Qurban</button>
+            <button class="filter-chip" data-filter="premium">Premium</button>
+            <button class="filter-chip" data-filter="wedding">Wedding</button>
+        </div>
+        <div class="goat-grid" id="goatGrid" data-aos="fade-up" data-aos-delay="250"></div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="section" >
+        <div class="section-header" data-aos="fade-up">
+            <h2>Cara Pemesanan</h2>
+            <div class="section-divider"></div>
+            <p>4 langkah mudah mendapatkan kambing terbaik</p>
+        </div>
+        <div class="steps-grid">
+            <div class="step-card glass" data-aos="fade-up" data-aos-delay="0"><div class="step-num">1</div><h3>Pilih Kambing</h3><p>Jelajahi marketplace dan pilih kambing sesuai kebutuhan Anda</p></div>
+            <div class="step-card glass" data-aos="fade-up" data-aos-delay="100"><div class="step-num">2</div><h3>Isi Form Booking</h3><p>Lengkapi data pemesanan dan tanggal acara Anda</p></div>
+            <div class="step-card glass" data-aos="fade-up" data-aos-delay="200"><div class="step-num">3</div><h3>Konfirmasi & DP</h3><p>Tim kami akan konfirmasi dan proses pembayaran DP</p></div>
+            <div class="step-card glass" data-aos="fade-up" data-aos-delay="300"><div class="step-num">4</div><h3>Pengiriman</h3><p>Kambing dikirim tepat waktu ke lokasi acara Anda</p></div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="testimonials" class="section">
+        <div class="section-header" data-aos="fade-up">
+            <h2>Apa Kata Mereka?</h2>
+            <div class="section-divider"></div>
+            <p>Testimoni pelanggan setia Smart Goat</p>
+        </div>
+        <div class="testimonials-grid" data-aos="fade-up" data-aos-delay="150">
+            <div class="testi-card glass"><div class="quote">"</div><div class="testi-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div><p>Alhamdulillah, kambing qurban dari Smart Goat kualitasnya sangat bagus. Pelayanan cepat dan transparan!</p><div class="testi-author"><div class="testi-avatar">HU</div><div><div class="name">Haji Umar</div><div class="role">Pengusaha</div></div></div></div>
+            <div class="testi-card glass"><div class="quote">"</div><div class="testi-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div><p>Aqiqah anak saya lancar berkat Smart Goat. Kambing sehat, pengiriman tepat waktu. Recommended!</p><div class="testi-author"><div class="testi-avatar">ID</div><div><div class="name">Ibu Dewi</div><div class="role">Ibu Rumah Tangga</div></div></div></div>
+            <div class="testi-card glass"><div class="quote">"</div><div class="testi-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i></div><p>Saya rutin pesan kambing untuk restoran. Kualitas daging konsisten dan harga bersaing.</p><div class="testi-author"><div class="testi-avatar">PA</div><div><div class="name">Pak Agus</div><div class="role">Chef Restoran</div></div></div></div>
+            <div class="testi-card glass"><div class="quote">"</div><div class="testi-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div><p>Partner terpercaya untuk catering hajatan. Bisa request custom dan selalu on time.</p><div class="testi-author"><div class="testi-avatar">BR</div><div><div class="name">Bu Rina</div><div class="role">Wedding Organizer</div></div></div></div>
+        </div>
+    </section>
+
+    <!-- Booking -->
+    <section id="booking">
+        <div class="section-header" data-aos="fade-up" style="color:#fff"><h2 style="color:#fff">Countdown Qurban 1447 H</h2><div class="section-divider" style="background:linear-gradient(90deg,var(--secondary),#fff)"></div><p style="color:rgba(255,255,255,.7)">Persiapkan niat qurban Anda dari sekarang</p></div>
+        <div class="countdown-wrap" data-aos="zoom-in">
+            <div class="time-box"><span id="days">00</span><p>Hari</p></div>
+            <div class="time-box"><span id="hours">00</span><p>Jam</p></div>
+            <div class="time-box"><span id="minutes">00</span><p>Menit</p></div>
+            <div class="time-box"><span id="seconds">00</span><p>Detik</p></div>
+        </div>
+        <div class="booking-form" data-aos="fade-up">
+            <h2 style="margin-bottom:1.5rem;color:var(--primary);text-align:center">Booking Layanan</h2>
+            <form onsubmit="submitBooking(event)" id="bookingForm">
+                <div class="form-grid" style="margin-bottom:1.5rem">
+                    <div class="form-group"><label>Nama Lengkap</label><input class="form-control" type="text" name="fullname" placeholder="Masukkan nama..." required></div>
+                    <div class="form-group"><label>Kebutuhan Acara</label><select class="form-control" name="eventType" onchange="calcEstimation()" required><option value="">Pilih kebutuhan...</option><option value="aqiqah">Aqiqah</option><option value="qurban">Qurban</option><option value="wedding">Wedding / Hajatan</option><option value="premium">Premium Custom</option></select></div>
+                    <div class="form-group"><label>Jumlah Kambing</label><input class="form-control" type="number" name="quantity" min="1" max="20" value="1" onchange="calcEstimation()" oninput="calcEstimation()" required></div>
+                    <div class="form-group"><label>Tanggal Acara</label><input class="form-control" type="date" name="eventDate" required></div>
+                    <div class="form-group">
+                    
+                        <label>Lokasi Pengiriman</label>
+                        <input class="form-control" type="text" name="location" list="city-list" placeholder="Contoh: Surabaya" autocomplete="off" required>
+                        <datalist id="city-list">
+                            <option value="Jakarta"></option>
+                            <option value="Surabaya"></option>
+                            <option value="Bandung"></option>
+                            <option value="Medan"></option>
+                            <option value="Semarang"></option>
+                            <option value="Makassar"></option>
+                            <option value="Palembang"></option>
+                            <option value="Tangerang"></option>
+                            <option value="Depok"></option>
+                            <option value="Bekasi"></option>
+                            <option value="Yogyakarta"></option>
+                            <option value="Malang"></option>
+                            <option value="Surakarta"></option>
+                            <option value="Balikpapan"></option>
+                            <option value="Denpasar"></option>
+                            <option value="Banjarmasin"></option>
+                            <option value="Batam"></option>
+                            <option value="Pekanbaru"></option>
+                            <option value="Padang"></option>
+                            <option value="Pontianak"></option>
+                        </datalist>
+                    </div>
+                    <div class="form-group"><label>Catatan (opsional)</label><input class="form-control" type="text" name="notes" placeholder="Permintaan khusus..."></div>
+                </div>
+
+                <!-- Estimation Result -->
+                <div id="estimationResult" style="display:none;background:rgba(61,107,53,.06);border:1.5px solid rgba(61,107,53,.15);border-radius:var(--radius-lg);padding:1.5rem;margin-bottom:1.5rem">
+                    <h4 style="color:var(--primary);margin-bottom:1rem;font-size:1rem"><i class="fa-solid fa-calculator"></i> Estimasi Harga</h4>
+                    <div style="display:flex;flex-direction:column;gap:.6rem;font-size:.9rem" id="estimationBody"></div>
+                    <hr style="margin:1rem 0;border:none;border-top:1px solid rgba(0,0,0,.08)">
+                    <div style="display:flex;justify-content:space-between;font-size:1.2rem;font-weight:800;color:var(--primary)">
+                        <span>Total Estimasi</span>
+                        <span id="estimationTotal">Rp 0</span>
+                    </div>
+                    <p style="font-size:.75rem;color:var(--text-muted);margin-top:.5rem">* Harga dapat berubah sesuai kondisi stok dan ukuran kambing yang tersedia</p>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa-solid fa-paper-plane"></i> Hitung Estimasi & Booking</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-grid">
+            <div><div class="footer-logo"><i class="fa-solid fa-leaf"></i> Smart Goat</div><p style="opacity:.7;line-height:1.8">Startup peternakan digital modern yang menyediakan layanan livestock premium untuk setiap momen penuh berkah Anda.</p></div>
+            <div><h4 style="margin-bottom:.75rem;color:var(--secondary)">Kontak Kami</h4><ul style="opacity:.7;line-height:2.2"><li><i class="fa-solid fa-location-dot"></i> Jl. Farm Modern, Surabaya</li><li><i class="fa-brands fa-whatsapp"></i> +62 812 3456 7890</li><li><i class="fa-regular fa-envelope"></i> hello@smartgoat.id</li></ul></div>
+            <div><h4 style="margin-bottom:.75rem;color:var(--secondary)">Jam Operasional</h4><ul style="opacity:.7;line-height:2.2"><li>Senin – Jumat: 08:00 – 17:00</li><li>Sabtu – Minggu: 09:00 – 15:00</li><li>Farm Visit by Appointment</li></ul></div>
+        </div>
+        <div class="footer-bottom"><p>© 2026 Smart Goat Marketplace. All rights reserved.</p></div>
+    </footer>
+
+    <!-- WhatsApp Float -->
+    <div style="position:fixed;bottom:24px;right:24px;z-index:999"><button onclick="window.open('https://wa.me/6281234567890','_blank')" style="width:56px;height:56px;background:#25D366;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;box-shadow:0 4px 18px rgba(37,211,102,.4);border:none;cursor:pointer;animation:pulse-glow 2s infinite"><i class="fa-brands fa-whatsapp"></i></button></div>
+
+    <!-- Goat Detail Modal -->
+    <div class="modal-overlay" id="goatModal" onclick="if(event.target===this)closeGoatModal()">
+        <div class="modal-box" style="max-width:900px">
+            <div class="modal-header"><h3><i class="fa-solid fa-paw"></i> Detail Kambing</h3><button class="modal-close" onclick="closeGoatModal()"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-body">
+                <div class="modal-detail-grid">
+                    <img id="modalImg" src="" alt="Goat Detail">
+                    <div>
+                        <h2 style="font-size:2rem;color:var(--primary);margin-bottom:.25rem" id="modalName"></h2>
+                        <div class="badge badge-primary" style="margin-bottom:1rem"><i class="fa-solid fa-certificate"></i> <span id="modalBreed"></span></div>
+                        <p style="line-height:1.7;color:var(--text-secondary);margin-bottom:1rem" id="modalDesc"></p>
+                        <div style="font-size:1.5rem;font-weight:800;color:var(--primary);margin-bottom:1rem" id="modalPrice"></div>
+                        <div class="modal-info-block">
+                            <div><strong style="display:block;font-size:.8rem;color:var(--text-muted)">Usia</strong><span id="modalAge"></span></div>
+                            <div><strong style="display:block;font-size:.8rem;color:var(--text-muted)">Berat</strong><span id="modalWeight"></span></div>
+                            <div><strong style="display:block;font-size:.8rem;color:var(--text-muted)">Vaksin</strong><span id="modalVaccine"></span></div>
+                            <div><strong style="display:block;font-size:.8rem;color:var(--text-muted)">Pakan</strong><span id="modalFeed"></span></div>
+                        </div>
+                        <div class="health-bar-wrap" style="margin-bottom:1.25rem">
+                            <div class="health-label"><span>Health Score</span><span id="modalHealth"></span></div>
+                            <div class="health-track" style="height:6px"><div class="health-fill" id="modalHealthBar"></div></div>
+                        </div>
+                        <button class="btn btn-primary btn-block btn-lg" id="modalCartBtn"><i class="fa-solid fa-cart-shopping"></i> Tambah ke Keranjang</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="js/mock-data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+    <script>AOS.init({ once: true, offset: 50, duration: 700 });</script>
+</body>
+</html>

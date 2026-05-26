@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil — Smart Goat</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/user.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="customer-layout">
+        <nav class="customer-nav">
+            <a href="../index.html" class="nav-logo"><i class="fa-solid fa-leaf"></i> Smart Goat</a>
+            <div class="nav-links" id="navLinks">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="history.html">Riwayat</a>
+                <a href="profile.html" class="active">Profil</a>
+                <a href="../index.html">Marketplace</a>
+            </div>
+            <div class="nav-right">
+                <button class="topbar-icon" onclick="toggleTheme()" ><i class="fa-solid fa-moon" id="themeIcon"></i></button>
+                <div class="user-dropdown">
+                    <div class="user-avatar" id="userAvatarNav">B</div>
+                    <div class="user-dropdown-menu">
+                        <a href="profile.html"><i class="fa-solid fa-user"></i> Profil</a>
+                        <a href="javascript:void(0)" onclick="logout()" class="text-danger"><i class="fa-solid fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
+                <button class="nav-hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')"><i class="fa-solid fa-bars"></i></button>
+            </div>
+        </nav>
+
+        <div class="customer-content">
+            <h2 style="font-size:1.5rem;margin-bottom:1.5rem">Profil Saya</h2>
+
+            <div class="profile-grid">
+                <!-- Sidebar -->
+                <div class="card">
+                    <div class="profile-sidebar">
+                        <div class="profile-avatar" id="profileAvatar">B</div>
+                        <div class="profile-name" id="profileName">Budi Santoso</div>
+                        <div class="profile-role"><i class="fa-solid fa-shield-check"></i> Customer</div>
+                        <div style="margin-top:1.5rem">
+                            <button class="btn btn-danger btn-sm btn-block" onclick="logout()"><i class="fa-solid fa-sign-out-alt"></i> Logout</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <div class="card">
+                    <h3 style="font-size:1.1rem;margin-bottom:1.5rem;color:var(--primary)"><i class="fa-solid fa-user-edit"></i> Edit Profil</h3>
+                    <form class="profile-form" onsubmit="saveProfile(event)">
+                        <div class="form-grid">
+                            <div class="form-group"><label>Nama Lengkap</label><input class="form-control" id="fName" required></div>
+                            <div class="form-group"><label>Email</label><input class="form-control" type="email" id="fEmail" required></div>
+                            <div class="form-group"><label>No. Telepon</label><input class="form-control" id="fPhone" required></div>
+                            <div class="form-group"><label>Member Sejak</label><input class="form-control" id="fJoin" disabled></div>
+                        </div>
+                        <div class="form-group"><label>Alamat</label><textarea class="form-control" id="fAddress" rows="3" style="resize:vertical" required></textarea></div>
+                        <button type="submit" class="btn btn-primary" style="align-self:flex-start"><i class="fa-solid fa-save"></i> Simpan Perubahan</button>
+                    </form>
+
+                    <hr style="margin:2rem 0;border:none;border-top:1px solid rgba(0,0,0,.06)">
+
+                    <h3 style="font-size:1.1rem;margin-bottom:1.5rem;color:var(--primary)"><i class="fa-solid fa-lock"></i> Ganti Password</h3>
+                    <form class="profile-form" onsubmit="changePassword(event)">
+                        <div class="form-grid">
+                            <div class="form-group"><label>Password Lama</label><input class="form-control" type="password" required></div>
+                            <div class="form-group"><label>Password Baru</label><input class="form-control" type="password" required></div>
+                        </div>
+                        <button type="submit" class="btn btn-outline" style="align-self:flex-start"><i class="fa-solid fa-key"></i> Ganti Password</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/mock-data.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        const user = requireAuth('customer');
+        applyTheme();
+
+        function loadProfile() {
+            if (!user) return;
+            const cid = user.customerId || 'C001';
+            const customer = getCustomerById(cid);
+            if (!customer) return;
+
+            document.getElementById('profileName').textContent = customer.name;
+            document.getElementById('profileAvatar').textContent = customer.name.charAt(0);
+            document.getElementById('userAvatarNav').textContent = customer.name.charAt(0);
+            document.getElementById('fName').value = customer.name;
+            document.getElementById('fEmail').value = customer.email;
+            document.getElementById('fPhone').value = customer.phone;
+            document.getElementById('fAddress').value = customer.address;
+            document.getElementById('fJoin').value = formatDate(customer.joinDate);
+        }
+
+        function saveProfile(e) {
+            e.preventDefault();
+            const cid = user.customerId || 'C001';
+            updateCustomer(cid, {
+                name: document.getElementById('fName').value,
+                email: document.getElementById('fEmail').value,
+                phone: document.getElementById('fPhone').value,
+                address: document.getElementById('fAddress').value,
+            });
+            showToast('Profil berhasil diperbarui! ✨');
+            loadProfile();
+        }
+
+        function changePassword(e) {
+            e.preventDefault();
+            showToast('Password berhasil diubah! (Demo)');
+            e.target.reset();
+        }
+
+        loadProfile();
+
+        function applyTheme() { const t = sessionStorage.getItem('sg_theme'); if (t === 'dark') { document.body.setAttribute('data-theme', 'dark'); const i = document.getElementById('themeIcon'); if (i) i.className = 'fa-solid fa-sun'; } }
+        function toggleTheme() { const d = document.body.getAttribute('data-theme') === 'dark'; document.body.setAttribute('data-theme', d ? 'light' : 'dark'); document.getElementById('themeIcon').className = d ? 'fa-solid fa-moon' : 'fa-solid fa-sun'; sessionStorage.setItem('sg_theme', d ? 'light' : 'dark'); }
+    </script>
+</body>
+</html>

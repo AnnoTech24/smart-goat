@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — Smart Goat</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon"><i class="fa-solid fa-leaf"></i></div>
+                <div><h2>Smart Goat</h2><span>Admin Panel</span></div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-label">Menu</div>
+                <a href="index.html" class="active"><i class="fa-solid fa-th-large"></i> Dashboard</a>
+                <a href="manage-goats.html"><i class="fa-solid fa-paw"></i> Kelola Kambing</a>
+                <a href="manage-orders.html"><i class="fa-solid fa-clipboard-list"></i> Kelola Pesanan</a>
+                <div class="nav-label">Lainnya</div>
+                <a href="../index.html"><i class="fa-solid fa-globe"></i> Lihat Website</a>
+                <a href="javascript:void(0)" onclick="logout()"><i class="fa-solid fa-sign-out-alt"></i> Logout</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <div class="avatar" id="userAvatar">A</div>
+                    <div class="user-info"><div class="name" id="userName">Admin</div><div class="role">Administrator</div></div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <!-- Main -->
+        <main class="admin-main">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="hamburger" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+                    <div><h1>Dashboard</h1><p>Selamat datang kembali! 👋</p></div>
+                </div>
+                <div class="topbar-right">
+                    <div class="topbar-search"><i class="fa-solid fa-search"></i><input type="text" placeholder="Cari..."></div>
+                    <button class="topbar-icon" onclick="toggleTheme()"><i class="fa-solid fa-moon" id="themeIcon"></i></button>
+                    <button class="topbar-icon"><i class="fa-solid fa-bell"></i><span class="notif-dot"></span></button>
+                </div>
+            </header>
+
+            <div class="page-content">
+                <!-- Stats -->
+                <div class="stats-grid" id="statsGrid"></div>
+
+                <!-- Charts Row -->
+                <div class="dashboard-row">
+                    <div class="chart-card">
+                        <div class="chart-card-header"><h3><i class="fa-solid fa-chart-line"></i> Tren Penjualan</h3></div>
+                        <div class="chart-canvas"><canvas id="salesChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-card-header"><h3><i class="fa-solid fa-chart-pie"></i> Distribusi Kategori</h3></div>
+                        <div class="chart-canvas"><canvas id="categoryChart"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- Recent Orders -->
+                <div class="widget-card">
+                    <div class="widget-header"><h3><i class="fa-solid fa-clock-rotate-left"></i> Pesanan Terbaru</h3><a href="manage-orders.html" class="btn btn-sm btn-outline">Lihat Semua</a></div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead><tr><th>ID</th><th>Pelanggan</th><th>Kambing</th><th>Tipe</th><th>Total</th><th>Status</th></tr></thead>
+                            <tbody id="recentOrders"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../js/mock-data.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/chart.js"></script>
+    <script>
+        // Auth guard
+        const user = requireAuth('admin');
+        if (user) {
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userAvatar').textContent = user.name.charAt(0);
+        }
+
+        // Apply saved theme
+        applyTheme();
+
+        // Render stats
+        function renderStats() {
+            const s = getStats();
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card primary"><div class="stat-icon"><i class="fa-solid fa-paw"></i></div><div class="stat-value">${s.totalGoats}</div><div class="stat-label">Total Kambing</div><div class="stat-trend up"><i class="fa-solid fa-arrow-up"></i> ${s.availableGoats} tersedia</div></div>
+                <div class="stat-card gold"><div class="stat-icon"><i class="fa-solid fa-clipboard-list"></i></div><div class="stat-value">${s.totalOrders}</div><div class="stat-label">Total Pesanan</div><div class="stat-trend up"><i class="fa-solid fa-arrow-up"></i> ${s.activeOrders} aktif</div></div>
+                <div class="stat-card success"><div class="stat-icon"><i class="fa-solid fa-money-bill-wave"></i></div><div class="stat-value">${formatRupiah(s.totalRevenue)}</div><div class="stat-label">Total Pendapatan</div><div class="stat-trend up"><i class="fa-solid fa-arrow-up"></i> +12%</div></div>
+                <div class="stat-card info"><div class="stat-icon"><i class="fa-solid fa-users"></i></div><div class="stat-value">${s.totalCustomers}</div><div class="stat-label">Total Customer</div><div class="stat-trend up"><i class="fa-solid fa-arrow-up"></i> +3 baru</div></div>`;
+        }
+
+        // Render recent orders
+        function renderRecentOrders() {
+            const orders = getOrders().slice(-5).reverse();
+            document.getElementById('recentOrders').innerHTML = orders.map(o => `
+                <tr>
+                    <td><strong>${o.id}</strong></td>
+                    <td>${o.customerName}</td>
+                    <td>${o.goatName}</td>
+                    <td><span class="badge badge-primary">${o.type}</span></td>
+                    <td><strong>${formatRupiah(o.total)}</strong></td>
+                    <td><span class="status-dot ${o.status}">${o.status}</span></td>
+                </tr>`).join('');
+        }
+
+        renderStats();
+        renderRecentOrders();
+        initDashboardCharts();
+
+        // Sidebar toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        }
+
+        // Theme
+        function applyTheme() {
+            const t = sessionStorage.getItem('sg_theme');
+            if (t === 'dark') { document.body.setAttribute('data-theme', 'dark'); const i = document.getElementById('themeIcon'); if (i) i.className = 'fa-solid fa-sun'; }
+        }
+        function toggleTheme() {
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            document.getElementById('themeIcon').className = isDark ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+            sessionStorage.setItem('sg_theme', isDark ? 'light' : 'dark');
+        }
+    </script>
+</body>
+</html>

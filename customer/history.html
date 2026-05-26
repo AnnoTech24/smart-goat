@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Pesanan — Smart Goat</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/user.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="customer-layout">
+        <nav class="customer-nav">
+            <a href="../index.html" class="nav-logo"><i class="fa-solid fa-leaf"></i> Smart Goat</a>
+            <div class="nav-links" id="navLinks">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="history.html" class="active">Riwayat</a>
+                <a href="profile.html">Profil</a>
+                <a href="../index.html">Marketplace</a>
+            </div>
+            <div class="nav-right">
+                <button class="topbar-icon" onclick="toggleTheme()" ><i class="fa-solid fa-moon" id="themeIcon"></i></button>
+                <div class="user-dropdown">
+                    <div class="user-avatar" id="userAvatar">B</div>
+                    <div class="user-dropdown-menu">
+                        <a href="profile.html"><i class="fa-solid fa-user"></i> Profil</a>
+                        <a href="javascript:void(0)" onclick="logout()" class="text-danger"><i class="fa-solid fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
+                <button class="nav-hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')"><i class="fa-solid fa-bars"></i></button>
+            </div>
+        </nav>
+
+        <div class="customer-content">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem">
+                <h2 style="font-size:1.5rem">Riwayat Pesanan</h2>
+                <select class="form-control" id="statusFilter" onchange="renderHistory()" style="max-width:200px">
+                    <option value="">Semua Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="confirmed">Dikonfirmasi</option>
+                    <option value="shipped">Dikirim</option>
+                    <option value="completed">Selesai</option>
+                    <option value="cancelled">Dibatalkan</option>
+                </select>
+            </div>
+
+            <div class="order-cards" id="historyCards"></div>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div class="modal-overlay" id="detailModal" onclick="if(event.target===this)this.classList.remove('active')">
+        <div class="modal-box">
+            <div class="modal-header"><h3><i class="fa-solid fa-receipt"></i> Detail Pesanan</h3><button class="modal-close" onclick="document.getElementById('detailModal').classList.remove('active')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-body" id="detailContent"></div>
+        </div>
+    </div>
+
+    <script src="../js/mock-data.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        const user = requireAuth('customer');
+        if (user) { document.getElementById('userAvatar').textContent = user.name.charAt(0); }
+        applyTheme();
+
+        function renderHistory() {
+            const cid = user ? user.customerId : 'C001';
+            const statusVal = document.getElementById('statusFilter').value;
+            const filter = { customerId: cid };
+            if (statusVal) filter.status = statusVal;
+            const orders = getOrders(filter);
+
+            const container = document.getElementById('historyCards');
+            if (!orders.length) {
+                container.innerHTML = '<div class="empty-state" style="padding:3rem"><i class="fa-solid fa-inbox"></i><p>Belum ada riwayat pesanan</p></div>';
+                return;
+            }
+
+            const typeIcons = { aqiqah: 'fa-baby', qurban: 'fa-mosque', premium: 'fa-crown', wedding: 'fa-ring' };
+            const statusColors = { pending: 'warning', confirmed: 'info', shipped: 'primary', completed: 'success', cancelled: 'danger' };
+
+            container.innerHTML = orders.map(o => `
+                <div class="order-card" onclick="viewDetail('${o.id}')" style="cursor:pointer">
+                    <div class="order-card-left">
+                        <div class="order-card-icon ${o.type}"><i class="fa-solid ${typeIcons[o.type] || 'fa-paw'}"></i></div>
+                        <div class="order-card-details">
+                            <h4>${o.id} — ${o.goatName}</h4>
+                            <p>${o.type.charAt(0).toUpperCase() + o.type.slice(1)} • ${formatDate(o.date)} • ${o.location}</p>
+                        </div>
+                    </div>
+                    <div class="order-card-right">
+                        <div class="price">${formatRupiah(o.total)}</div>
+                        <span class="badge badge-${statusColors[o.status] || 'primary'}" style="margin-top:.25rem">${o.status}</span>
+                    </div>
+                </div>`).join('');
+        }
+
+        function viewDetail(id) {
+            const o = getOrderById(id);
+            if (!o) return;
+            const steps = ['pending', 'confirmed', 'shipped', 'completed'];
+            const currentStep = steps.indexOf(o.status);
+            const stepLabels = ['Pending', 'Dikonfirmasi', 'Dikirim', 'Selesai'];
+            const stepIcons = ['fa-clock', 'fa-check', 'fa-truck', 'fa-circle-check'];
+
+            document.getElementById('detailContent').innerHTML = `
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem">
+                    <div class="form-group"><label>ID Pesanan</label><div style="font-weight:600">${o.id}</div></div>
+                    <div class="form-group"><label>Kambing</label><div style="font-weight:600">${o.goatName}</div></div>
+                    <div class="form-group"><label>Tipe</label><div><span class="badge badge-primary">${o.type}</span></div></div>
+                    <div class="form-group"><label>Tanggal Acara</label><div>${formatDate(o.date)}</div></div>
+                    <div class="form-group"><label>Lokasi</label><div>${o.location}</div></div>
+                    <div class="form-group"><label>Total</label><div style="font-size:1.2rem;font-weight:700;color:var(--primary)">${formatRupiah(o.total)}</div></div>
+                </div>
+                ${o.status !== 'cancelled' ? `
+                <h4 style="margin-bottom:1rem;font-size:.95rem">Tracking Status</h4>
+                <div class="order-timeline">
+                    <div class="timeline-track">
+                        <div class="progress-line" style="width:${currentStep >= 0 ? (currentStep / (steps.length - 1)) * 100 : 0}%"></div>
+                        ${steps.map((s, i) => `
+                            <div class="timeline-step ${i < currentStep ? 'completed' : i === currentStep ? 'active' : ''}">
+                                <div class="step-icon"><i class="fa-solid ${stepIcons[i]}"></i></div>
+                                <div class="step-label">${stepLabels[i]}</div>
+                            </div>`).join('')}
+                    </div>
+                </div>` : '<div class="badge badge-danger" style="margin-top:1rem">Pesanan Dibatalkan</div>'}`;
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        renderHistory();
+
+        function applyTheme() { const t = sessionStorage.getItem('sg_theme'); if (t === 'dark') { document.body.setAttribute('data-theme', 'dark'); const i = document.getElementById('themeIcon'); if (i) i.className = 'fa-solid fa-sun'; } }
+        function toggleTheme() { const d = document.body.getAttribute('data-theme') === 'dark'; document.body.setAttribute('data-theme', d ? 'light' : 'dark'); document.getElementById('themeIcon').className = d ? 'fa-solid fa-moon' : 'fa-solid fa-sun'; sessionStorage.setItem('sg_theme', d ? 'light' : 'dark'); }
+    </script>
+</body>
+</html>
